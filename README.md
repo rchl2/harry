@@ -58,6 +58,20 @@ Word tables and patterns — detritus, stiff words, vague names, units — live 
 
 The rules are global. Test sets are not: `/harry-goldens` writes `.harry/` in the project, so switching projects switches the set and never the rules.
 
+## Ignore generated files
+
+Harry already skips common build output and lockfiles. To skip project-specific paths, add `.harryignore` at the project root. It uses gitignore-style patterns, one per line:
+
+```
+# Vite bundles for example
+public/build/
+public/build-admin/
+```
+
+Blank lines and `#` comments are skipped. Patterns without a slash match at any depth (`*.min.js`). A trailing slash matches a directory and everything under it. A leading slash or any inner slash anchors the pattern to the project root. Prefix `!` re-includes a path.
+
+`.harryignore` applies to `run.py --diff`, `run.py --review`, and the plugin's checks and tools.
+
 ## Updating
 
 `/harry-update`, then restart. It runs `opencode plugin update opencode-harry`.
