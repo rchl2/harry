@@ -7,7 +7,7 @@ for file in plugin/index.ts plugin/lib.ts plugin/rpc.ts plugin/draft.ts plugin/r
             plugin/gui/index.tsx plugin/gui/state.ts plugin/gui/commands.ts \
             plugin/gui/panel.tsx plugin/gui/pill.tsx plugin/gui/settings.tsx \
             dist/gui-experimental.cjs examples/goldens.jsonl \
-            scripts/generate-goldens.py; do
+            ignore.py scripts/generate-goldens.py; do
   grep -q "$file" /tmp/harry-pack.txt || { echo "missing from package: $file"; exit 1; }
 done
 echo "pack ok"

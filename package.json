@@ -18,6 +18,7 @@
     "plugin/gui",
     "dist/gui-experimental.cjs",
     "run.py",
+    "ignore.py",
     "rules",
     "fixtures.json",
     "SKILL.md",

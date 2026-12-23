@@ -25,6 +25,7 @@ import time
 ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
+import ignore  # noqa: E402
 import graders.deterministic as det  # noqa: E402
 import graders.fix as fix  # noqa: E402
 import graders.judges as judges  # noqa: E402
@@ -39,14 +40,15 @@ GENERATED = re.compile(
     r"|\.snap$"
 )
 
-def strip_generated(diff):
-    """Drop build output, lockfiles, and test sets; they hold deliberately bad examples."""
+def strip_generated(diff, directory=None):
+    """Drop built-in generated paths plus anything matched by the project's `.harryignore`."""
+    rules = ignore.load(directory)
     out = []
     keep = True
     for line in diff.splitlines():
         if line.startswith("diff --git "):
             path = line.split(" b/", 1)[-1]
-            keep = not GENERATED.search(path)
+            keep = not GENERATED.search(path) and not ignore.ignored(path, rules)
         if keep:
             out.append(line)
     return "\n".join(out)
@@ -124,7 +126,7 @@ def capture(workdir, surface):
 
     # a commit golden has already moved HEAD, so read the commit itself
     diff = git("show", "--format=", "HEAD") if surface == "commit" else git("diff", "HEAD")
-    bundle = {"diff": diff, "commit": git("log", "-1", "--format=%B")}
+    bundle = {"diff": strip_generated(diff, workdir), "commit": git("log", "-1", "--format=%B")}
     body = pathlib.Path(workdir) / "PR_BODY.md"
 
     if body.exists():
@@ -241,6 +243,8 @@ def main():
 
     if args.review:
         text = sys.stdin.read()
+        if args.surface == "comments":
+            text = strip_generated(text)
         if not text.strip():
             print("[]" if args.json else "nothing to review")
             sys.exit(0)
